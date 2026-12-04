@@ -1,5 +1,9 @@
 const int ledPin = 8;
 const int buttonPin = 2;
+const int trigPin = 9;
+const int echoPin = 10;
+
+const float startDistance = 5.0;
 
 unsigned long startTime;
 unsigned long reactionTime;
@@ -7,7 +11,34 @@ unsigned long reactionTime;
 void setup() {
     pinMode(ledPin, OUTPUT);
     pinMode(buttonPin, INPUT_PULLUP);
+    pinMode(trigPin, OUTPUT);
+    pinMode(echoPin, INPUT);
+
     Serial.begin(9600);
+
+    digitalWrite(ledPin, LOW);
+}
+
+float measureDistance() {
+    digitalWrite(trigPin, LOW);
+    delayMicroseconds(2);
+
+    digitalWrite(trigPin, HIGH);
+    delayMicroseconds(10);
+
+    digitalWrite(trigPin, LOW);
+
+    unsigned long duration = pulseIn(echoPin, HIGH, 30000);
+
+    if (duration == 0) {
+        return -1.0;
+    }
+
+    return duration * 0.0343 / 2;
+}
+
+void playRound() {
+    Serial.println("Get ready!");
 
     digitalWrite(ledPin, LOW);
     delay(3000);
@@ -28,5 +59,11 @@ void setup() {
 }
 
 void loop() {
+    float distance = measureDistance();
 
+    if (distance > 0 && distance <= startDistance) {
+        playRound();
+    }
+
+    delay(100);
 }
