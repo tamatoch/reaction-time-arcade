@@ -4,6 +4,9 @@ const int trigPin = 9;
 const int echoPin = 10;
 
 const float startDistance = 5.0;
+const float resetDistance = 8.0;
+
+bool readyForRound = true;
 
 unsigned long startTime;
 unsigned long reactionTime;
@@ -72,7 +75,12 @@ void playRound() {
 void loop() {
     float distance = measureDistance();
 
-    if (distance > 0 && distance <= startDistance) {
+    if (distance >= resetDistance) {
+        readyForRound = true;
+    }
+
+    if (distance > 0 && distance <= startDistance && readyForRound) {
+        readyForRound = false;
         playRound();
     }
 
