@@ -42,8 +42,17 @@ void playRound() {
     Serial.println("Get ready!");
 
     digitalWrite(ledPin, LOW);
+
     unsigned long waitingTime = random(2000, 5001);
-    delay(waitingTime);
+    unsigned long waitingStart = millis();
+
+    while (millis() - waitingStart < waitingTime) {
+
+        if (digitalRead(buttonPin) == LOW) {
+            Serial.println("False start!");
+            return;
+        }
+    }
 
     digitalWrite(ledPin, HIGH);
     startTime = millis();
