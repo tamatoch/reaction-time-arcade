@@ -15,6 +15,7 @@ void setup() {
     pinMode(echoPin, INPUT);
 
     Serial.begin(9600);
+    randomSeed(analogRead(A0));
 
     digitalWrite(ledPin, LOW);
 }
@@ -41,7 +42,8 @@ void playRound() {
     Serial.println("Get ready!");
 
     digitalWrite(ledPin, LOW);
-    delay(3000);
+    unsigned long waitingTime = random(2000, 5001);
+    delay(waitingTime);
 
     digitalWrite(ledPin, HIGH);
     startTime = millis();
