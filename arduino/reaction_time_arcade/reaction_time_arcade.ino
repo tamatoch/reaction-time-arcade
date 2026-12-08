@@ -1,7 +1,8 @@
-const int ledPin = 8;
+const int ledPin = 6;
 const int buttonPin = 2;
 const int trigPin = 9;
 const int echoPin = 10;
+const int lightPin = A1;
 
 const float startDistance = 5.0;
 const float resetDistance = 8.0;
@@ -41,6 +42,12 @@ float measureDistance() {
     return duration * 0.0343 / 2;
 }
 
+int calculateBrightness(int lightRaw) {
+    int brightness = map(lightRaw, 50, 450, 30, 255);
+
+    return constrain(brightness, 30, 255);
+}
+
 void playRound() {
     Serial.println("Get ready!");
 
@@ -57,7 +64,12 @@ void playRound() {
         }
     }
 
-    digitalWrite(ledPin, HIGH);
+    int lightRaw = analogRead(lightPin);
+    float lightPercent = lightRaw / 1023.0 * 100;
+
+    int brightness = calculateBrightness(lightRaw);
+
+    analogWrite(ledPin, brightness);
     startTime = millis();
 
     while (digitalRead(buttonPin) == HIGH) {
@@ -70,6 +82,16 @@ void playRound() {
     Serial.print("Reaction time: ");
     Serial.print(reactionTime);
     Serial.println(" ms");
+
+    Serial.print("Raw light: ");
+    Serial.println(lightRaw);
+
+    Serial.print("Light level: ");
+    Serial.print(lightPercent);
+    Serial.println("%");
+
+    Serial.print("LED brightness: ");
+    Serial.println(brightness);
 }
 
 void loop() {
