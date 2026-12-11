@@ -49,7 +49,7 @@ int calculateBrightness(int lightRaw) {
 }
 
 void playRound() {
-    Serial.println("Get ready!");
+    Serial.println("READY");
 
     digitalWrite(ledPin, LOW);
 
@@ -59,7 +59,7 @@ void playRound() {
     while (millis() - waitingStart < waitingTime) {
 
         if (digitalRead(buttonPin) == LOW) {
-            Serial.println("False start!");
+            Serial.println("FALSE_START");
             return;
         }
     }
@@ -72,6 +72,8 @@ void playRound() {
     analogWrite(ledPin, brightness);
     startTime = millis();
 
+    Serial.println("GO");
+
     while (digitalRead(buttonPin) == HIGH) {
     }
 
@@ -79,19 +81,7 @@ void playRound() {
 
     digitalWrite(ledPin, LOW);
 
-    Serial.print("Reaction time: ");
-    Serial.print(reactionTime);
-    Serial.println(" ms");
-
-    Serial.print("Raw light: ");
-    Serial.println(lightRaw);
-
-    Serial.print("Light level: ");
-    Serial.print(lightPercent);
-    Serial.println("%");
-
-    Serial.print("LED brightness: ");
-    Serial.println(brightness);
+    sendResult(reactionTime, lightRaw, lightPercent, brightness);
 }
 
 void loop() {
