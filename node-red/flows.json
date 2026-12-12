@@ -80,10 +80,14 @@
             [
                 "d4722261b657b177",
                 "ff9e9f3778ad1a26",
-                "37507fc49ffab193"
+                "37507fc49ffab193",
+                "36711189f75dc232",
+                "541338c46f58a209"
             ],
             [
-                "879995014af1b082"
+                "879995014af1b082",
+                "36711189f75dc232",
+                "7e69bc8da59e2708"
             ]
         ]
     },
@@ -475,6 +479,182 @@
         ]
     },
     {
+        "id": "36711189f75dc232",
+        "type": "function",
+        "z": "f42d3c68af1d8a42",
+        "name": "Display game status",
+        "func": "if (msg.payload === \"READY\") {\n    msg.payload = \"Get ready! Wait for the light.\";\n}\nelse if (msg.payload === \"GO\") {\n    msg.payload = \"Press the button!\";\n}\nelse if (msg.payload === \"FALSE_START\") {\n    msg.payload = \"Too early! Try again.\";\n}\nelse if (msg.topic === \"RESULT\") {\n    msg.payload = \"Round completed! Start a new round.\";\n}\nelse {\n    return null;\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1140,
+        "y": 480,
+        "wires": [
+            [
+                "d3a4dde97a73771e"
+            ]
+        ]
+    },
+    {
+        "id": "d3a4dde97a73771e",
+        "type": "ui_text",
+        "z": "f42d3c68af1d8a42",
+        "group": "375a8f5da00f78ed",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "Game status display",
+        "label": "Game status",
+        "format": "{{msg.payload}}",
+        "layout": "col-center",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1400,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "7e69bc8da59e2708",
+        "type": "switch",
+        "z": "f42d3c68af1d8a42",
+        "name": "Detect false start",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "FALSE_START",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 1470,
+        "y": 620,
+        "wires": [
+            [
+                "bed05de1fb2577e2"
+            ]
+        ]
+    },
+    {
+        "id": "bed05de1fb2577e2",
+        "type": "change",
+        "z": "f42d3c68af1d8a42",
+        "name": "False start warning",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Too early! Wait until the LED lights up",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1710,
+        "y": 580,
+        "wires": [
+            [
+                "2cc2b98a07813b5f"
+            ]
+        ]
+    },
+    {
+        "id": "2cc2b98a07813b5f",
+        "type": "ui_toast",
+        "z": "f42d3c68af1d8a42",
+        "position": "top right",
+        "displayTime": "3",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "False start",
+        "name": "False start notification",
+        "x": 1920,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "541338c46f58a209",
+        "type": "switch",
+        "z": "f42d3c68af1d8a42",
+        "name": "Check reaction time threshold",
+        "property": "payload.reactionTime",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "gt",
+                "v": "500",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 870,
+        "y": 520,
+        "wires": [
+            [
+                "807a4f420a4a7098"
+            ]
+        ]
+    },
+    {
+        "id": "807a4f420a4a7098",
+        "type": "function",
+        "z": "f42d3c68af1d8a42",
+        "name": "Generate threshold alert",
+        "func": "let reactionTime = msg.payload.reactionTime;\n\nmsg.payload = \"Reaction time: \" + reactionTime +\n\" ms. Target exceeded (500 ms). Try again!\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1190,
+        "y": 620,
+        "wires": [
+            [
+                "c75ab03acb250905"
+            ]
+        ]
+    },
+    {
+        "id": "c75ab03acb250905",
+        "type": "ui_toast",
+        "z": "f42d3c68af1d8a42",
+        "position": "top right",
+        "displayTime": "4",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "Reaction time alert",
+        "name": "Reaction threshold notification",
+        "x": 1490,
+        "y": 680,
+        "wires": []
+    },
+    {
         "id": "16fd930c2a7ad388",
         "type": "serial-port",
         "name": "",
@@ -528,6 +708,17 @@
         "className": ""
     },
     {
+        "id": "375a8f5da00f78ed",
+        "type": "ui_group",
+        "name": "Game Status",
+        "tab": "c28cf0a34760bae4",
+        "order": 4,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
         "id": "c28cf0a34760bae4",
         "type": "ui_tab",
         "name": "Adaptive Reaction-Time Arcade",
@@ -536,7 +727,7 @@
         "hidden": false
     },
     {
-        "id": "0cde07971ae98d14",
+        "id": "7d512ce31b457d78",
         "type": "global-config",
         "env": [],
         "modules": {
